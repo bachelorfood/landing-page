@@ -230,7 +230,7 @@ export default function Navbar() {
               className="flex flex-col items-center gap-4 text-white"
             >
               <BrandMark size={84} title="" shadow className="filter drop-shadow-lg" />
-              <h2 className="font-serif text-3xl font-extrabold tracking-tight">Bachelor Food</h2>
+              <p className="font-serif text-3xl font-black tracking-tight">Bachelor Food</p>
             </motion.div>
           </motion.div>
         )}

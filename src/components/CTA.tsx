@@ -2,6 +2,7 @@ import { useRef, useEffect } from 'react';
 import { motion } from 'motion/react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { BrandMark } from './BrandLogo';
 import { ArrowRight, Apple, Smartphone, Compass, ShieldCheck, Heart, Users } from 'lucide-react';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -197,7 +198,10 @@ export default function CTA() {
             <div className="phone-shell w-72 relative overflow-hidden" style={{ transform: 'rotate(-2deg)' }}>
               {/* Status bar */}
               <div className="bg-bf-orange px-5 pt-6 pb-3 flex items-center justify-between">
-                <span className="text-white font-serif text-xl font-bold">Bachelor Food</span>
+                <span className="flex items-center gap-2">
+                  <BrandMark size={30} title="" />
+                  <span className="text-white font-serif text-xl font-black">Bachelor Food</span>
+                </span>
                 <span className="text-white/75 text-xs font-semibold">9:41</span>
               </div>
 
