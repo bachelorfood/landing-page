@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Bachelor Food brand colours (match src/index.css) -->
+    <color name="bf_orange">#F4601A</color>
+    <color name="bf_orange_deep">#D44D0E</color>
+    <color name="colorPrimary">#F4601A</color>
+    <color name="colorPrimaryDark">#D44D0E</color>
+    <color name="colorAccent">#E8A020</color>
+</resources>
