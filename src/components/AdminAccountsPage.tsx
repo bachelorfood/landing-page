@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   Users, UserPlus, Search, Edit2, Trash2, Shield, 
@@ -117,7 +117,7 @@ export default function AdminAccountsPage() {
     return Object.keys(errors).length === 0;
   };
 
-  const handleAddSubmit = (e: React.FormEvent) => {
+  const handleAddSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (!validateForm()) return;
 
@@ -135,7 +135,7 @@ export default function AdminAccountsPage() {
     setCurrentAccount({});
   };
 
-  const handleEditSubmit = (e: React.FormEvent) => {
+  const handleEditSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (!validateForm()) return;
 

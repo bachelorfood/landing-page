@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type MouseEvent } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Menu, X } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
@@ -46,7 +46,7 @@ export default function Navbar() {
     };
   }, [mobileOpen]);
 
-  const scrollTo = (href: string, e: React.MouseEvent) => {
+  const scrollTo = (href: string, e: MouseEvent) => {
     if (!href.startsWith('#')) return;
     e.preventDefault();
     setMobileOpen(false);
@@ -66,7 +66,7 @@ export default function Navbar() {
     else el.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const handleLogoClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+  const handleLogoClick = (e: MouseEvent<HTMLAnchorElement>) => {
     // Let ctrl/cmd/middle clicks open a new tab as normal.
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
     const rect = e.currentTarget.getBoundingClientRect();

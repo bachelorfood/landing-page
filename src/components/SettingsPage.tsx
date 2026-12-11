@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   Settings, Trash2, Edit2, ShieldAlert, Check, 
@@ -50,7 +50,7 @@ export default function SettingsPage() {
     setEditErrors({});
   };
 
-  const handleEditSubmit = (e: React.FormEvent) => {
+  const handleEditSubmit = (e: FormEvent) => {
     e.preventDefault();
     const errors: { [key: string]: string } = {};
     if (!editName.trim()) errors.name = 'Name is required';
@@ -79,7 +79,7 @@ export default function SettingsPage() {
     setDeleteError('');
   };
 
-  const handleDeleteSubmit = (e: React.FormEvent) => {
+  const handleDeleteSubmit = (e: FormEvent) => {
     e.preventDefault();
     
     if (deleteConfirmUsername !== deletingUser?.username) {
