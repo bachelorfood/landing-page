@@ -1,0 +1,243 @@
+name: Release all apps
+
+# Builds the website, Android app and iOS app, then publishes them as one GitHub release.
+#   git tag v1.2.0 && git push origin v1.2.0          -> release "Bachelor Food v1.2.0"
+#   Actions tab -> "Release all apps" -> Run workflow -> builds only (no release) unless a tag is given
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag to release (e.g. v1.0.1). Leave empty to only build.'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: '22'
+  # Tag from the push, or from the manual input
+  RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || inputs.tag }}
+
+jobs:
+  version:
+    name: Resolve version
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.v.outputs.tag }}
+      name: ${{ steps.v.outputs.name }}
+      code: ${{ steps.v.outputs.code }}
+      label: ${{ steps.v.outputs.label }}
+    steps:
+      - id: v
+        shell: bash
+        run: |
+          tag="${RELEASE_TAG}"
+          if [ -n "$tag" ]; then
+            name="${tag#v}"
+          else
+            name="0.0.0-dev.${GITHUB_RUN_NUMBER}"
+          fi
+          # Store version codes must only ever increase: use the run number.
+          code=$((GITHUB_RUN_NUMBER + 100))
+          label="${tag:-dev-${GITHUB_RUN_NUMBER}}"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "label=$label" >> "$GITHUB_OUTPUT"
+          echo "Version $name (code $code), tag '${tag:-none}'"
+
+  web:
+    name: Website
+    needs: version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Type-check
+        run: npx tsc --noEmit
+      - name: Build
+        run: npx vite build
+      - name: Package
+        shell: bash
+        run: |
+          mkdir -p out
+          label='${{ needs.version.outputs.label }}'
+          (cd dist && zip -qr "../out/bachelor-food-web-${label}.zip" .)
+          (cd public/assets/icons && zip -qr "../../../out/bachelor-food-icons-${label}.zip" .)
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web
+          path: out/*
+          if-no-files-found: error
+
+  android:
+    name: Android
+    needs: version
+    runs-on: ubuntu-latest
+    env:
+      VERSION_NAME: ${{ needs.version.outputs.name }}
+      VERSION_CODE: ${{ needs.version.outputs.code }}
+      LABEL: ${{ needs.version.outputs.label }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - run: npm ci --no-audit --no-fund
+      - name: Build web assets and sync into Android
+        run: |
+          npx vite build
+          npx cap sync android
+
+      - name: Restore release signing key (optional)
+        id: keystore
+        shell: bash
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "BF_KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::No ANDROID_KEYSTORE_BASE64 secret: shipping an installable debug APK only."
+          fi
+
+      - name: Build debug APK
+        working-directory: android
+        run: ./gradlew assembleDebug -PversionCode="$VERSION_CODE" -PversionName="$VERSION_NAME" --stacktrace
+
+      - name: Build signed release APK + AAB
+        if: steps.keystore.outputs.signed == 'true'
+        working-directory: android
+        env:
+          BF_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          BF_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          BF_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: ./gradlew assembleRelease bundleRelease -PversionCode="$VERSION_CODE" -PversionName="$VERSION_NAME" --stacktrace
+
+      - name: Collect outputs
+        shell: bash
+        run: |
+          mkdir -p out
+          cp android/app/build/outputs/apk/debug/app-debug.apk "out/bachelor-food-android-${LABEL}-debug.apk"
+          if [ -f android/app/build/outputs/apk/release/app-release.apk ]; then
+            cp android/app/build/outputs/apk/release/app-release.apk "out/bachelor-food-android-${LABEL}.apk"
+            cp android/app/build/outputs/bundle/release/app-release.aab "out/bachelor-food-android-${LABEL}.aab"
+          fi
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: out/*
+          if-no-files-found: error
+
+  ios:
+    name: iOS
+    needs: version
+    runs-on: macos-latest
+    env:
+      VERSION_NAME: ${{ needs.version.outputs.name }}
+      VERSION_CODE: ${{ needs.version.outputs.code }}
+      LABEL: ${{ needs.version.outputs.label }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - name: Use the newest Xcode on the runner
+        run: |
+          XCODE="$(ls -d /Applications/Xcode*.app | sort -V | tail -1)"
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+      - run: npm ci --no-audit --no-fund
+      - name: Build web assets and sync into iOS
+        run: |
+          npx vite build
+          npx cap sync ios
+
+      - name: Build for iOS Simulator
+        working-directory: ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/sim" \
+            MARKETING_VERSION="$VERSION_NAME" CURRENT_PROJECT_VERSION="$VERSION_CODE" \
+            CODE_SIGNING_ALLOWED=NO build | tail -n 30
+          test -d "$RUNNER_TEMP/sim/Build/Products/Release-iphonesimulator/App.app"
+
+      - name: Build unsigned device archive (.ipa)
+        working-directory: ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            MARKETING_VERSION="$VERSION_NAME" CURRENT_PROJECT_VERSION="$VERSION_CODE" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            archive | tail -n 30
+          test -d "$RUNNER_TEMP/App.xcarchive/Products/Applications/App.app"
+
+      - name: Collect outputs
+        run: |
+          mkdir -p out "$RUNNER_TEMP/ipa/Payload"
+          (cd "$RUNNER_TEMP/sim/Build/Products/Release-iphonesimulator" && \
+            zip -qry "$GITHUB_WORKSPACE/out/bachelor-food-ios-${LABEL}-simulator.zip" App.app)
+          cp -R "$RUNNER_TEMP/App.xcarchive/Products/Applications/App.app" "$RUNNER_TEMP/ipa/Payload/"
+          (cd "$RUNNER_TEMP/ipa" && zip -qry "$GITHUB_WORKSPACE/out/bachelor-food-ios-${LABEL}-unsigned.ipa" Payload)
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios
+          path: out/*
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub release
+    needs: [version, web, android, ios]
+    if: needs.version.outputs.tag != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist-release
+          merge-multiple: true
+      - name: Checksums
+        working-directory: dist-release
+        run: |
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - name: Release notes
+        shell: bash
+        run: |
+          sed -e "s/{{VERSION}}/${{ needs.version.outputs.name }}/g" \
+              -e "s/{{TAG}}/${{ needs.version.outputs.tag }}/g" \
+              .github/release-notes.md > "$RUNNER_TEMP/notes.md"
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.version.outputs.tag }}
+          name: Bachelor Food ${{ needs.version.outputs.tag }}
+          body_path: ${{ runner.temp }}/notes.md
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: dist-release/*

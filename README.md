@@ -67,6 +67,34 @@ landing-page/
 - `npm run build` - Build for production
 - `npm run preview` - Preview production build locally
 
+## Apps
+
+The website is also packaged as native **Android** and **iOS** apps with [Capacitor](https://capacitorjs.com) (`android/`, `ios/`, `capacitor.config.ts`, app ID `in.bachelorfood.app`).
+
+- `npm run cap:sync`: rebuild the website and copy it into both apps
+- `npm run android:open` / `npm run ios:open`: open in Android Studio / Xcode (iOS needs a Mac)
+- `npm run icons`: regenerate every icon and splash screen from the logo (`scripts/make_icons.py`, needs Python + Pillow)
+
+## Releases
+
+Pushing a version tag builds every app on GitHub Actions and publishes them as one GitHub release (`.github/workflows/release.yml`):
+
+```bash
+git tag v1.0.1
+git push origin v1.0.1
+```
+
+Each release contains the website zip, an Android APK, iOS Simulator and unsigned device builds, the icon set and SHA-256 checksums.
+
+Signed Android builds for Google Play (`.aab` and release `.apk`) are added automatically once these repository secrets are set under **Settings → Secrets and variables → Actions**:
+
+| Secret | Value |
+|---|---|
+| `ANDROID_KEYSTORE_BASE64` | Your upload keystore, base64-encoded |
+| `ANDROID_KEYSTORE_PASSWORD` | Keystore password |
+| `ANDROID_KEY_ALIAS` | Key alias |
+| `ANDROID_KEY_PASSWORD` | Key password |
+
 ## Deployment
 
 You can deploy this app to platforms like Vercel, Netlify, or GitHub Pages after running:

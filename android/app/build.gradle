@@ -7,8 +7,9 @@ android {
         applicationId "in.bachelorfood.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        // CI passes -PversionCode=<run number> -PversionName=<tag without "v">
+        versionCode((project.findProperty('versionCode') ?: '1').toString().toInteger())
+        versionName((project.findProperty('versionName') ?: '1.0.0').toString())
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -16,8 +17,25 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // Release signing is optional: set BF_KEYSTORE_FILE / BF_KEYSTORE_PASSWORD /
+    // BF_KEY_ALIAS / BF_KEY_PASSWORD (CI reads them from repository secrets).
+    def keystoreFile = System.getenv('BF_KEYSTORE_FILE')
+    def hasReleaseKey = keystoreFile != null && file(keystoreFile).exists()
+    signingConfigs {
+        if (hasReleaseKey) {
+            release {
+                storeFile file(keystoreFile)
+                storePassword System.getenv('BF_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('BF_KEY_ALIAS')
+                keyPassword System.getenv('BF_KEY_PASSWORD')
+            }
+        }
+    }
     buildTypes {
         release {
+            if (hasReleaseKey) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
