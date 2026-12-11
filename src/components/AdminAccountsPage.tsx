@@ -1,10 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   Users, UserPlus, Search, Edit2, Trash2, Shield, 
   Mail, CheckCircle, AlertTriangle, X, Plus, Filter, ArrowLeft 
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import usePageMeta from '../usePageMeta';
 
 interface Account {
   id: string;
@@ -89,10 +90,7 @@ export default function AdminAccountsPage() {
   const [currentAccount, setCurrentAccount] = useState<Partial<Account>>({});
   const [formErrors, setFormErrors] = useState<{ [key: string]: string }>({});
 
-  useEffect(() => {
-    window.scrollTo(0, 0);
-    document.title = "Account Management — Bachelor Food Admin";
-  }, []);
+  usePageMeta('Account Management — Bachelor Food Admin');
 
   // Filter accounts
   const filteredAccounts = accounts.filter(acc => {
@@ -124,7 +122,7 @@ export default function AdminAccountsPage() {
     if (!validateForm()) return;
 
     const newAccount: Account = {
-      id: `BF-${Math.floor(1000 + Math.random() * 9000)}`,
+      id: `BF-${Math.max(1000, ...accounts.map(a => parseInt(a.id.replace(/\D/g, ''), 10) || 0)) + 1}`,
       name: currentAccount.name || '',
       email: currentAccount.email || '',
       role: (currentAccount.role as any) || 'Customer',
@@ -278,9 +276,11 @@ export default function AdminAccountsPage() {
                     <tr key={acc.id} className="hover:bg-bf-cream/20 transition-colors">
                       <td className="px-6 py-4 whitespace-nowrap text-sm font-bold text-bf-ink">{acc.id}</td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold text-bf-ink">{acc.name}</td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-bf-muted flex items-center gap-1.5">
-                        <Mail size={14} className="text-bf-subtle" />
-                        {acc.email}
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-bf-muted">
+                        <span className="inline-flex items-center gap-1.5">
+                          <Mail size={14} className="text-bf-subtle" />
+                          {acc.email}
+                        </span>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm">
                         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-bf-orange-tint text-bf-orange border border-bf-orange/15">

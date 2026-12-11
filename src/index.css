@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Playfair+Display:ital,wght@0,700;0,800;1,700;1,800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,700;1,800&display=swap');
 @import "tailwindcss";
 
 @theme {
@@ -22,6 +22,7 @@
   --color-bf-cream:        #FFFBF6;
   --color-bf-surface:      #FFF5EE;
   --color-bf-surface2:     #FFE9D8;
+  --color-bf-sand:         #FFF8F1;
 
   --color-bf-ink:          #180E04;
   --color-bf-body:         #3D2510;

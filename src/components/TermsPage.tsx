@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
+import usePageMeta from '../usePageMeta';
 import { ShieldAlert, Printer, Search, Download, ArrowRight, BookOpen, Clock, FileText } from 'lucide-react';
 
 interface TermSection {
@@ -166,16 +168,21 @@ export default function TermsPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeSection, setActiveSection] = useState('intro');
 
-  useEffect(() => {
-    window.scrollTo(0, 0);
-    document.title = "Terms & Conditions — Bachelor Food";
+  const { hash } = useLocation();
 
-    // Set SEO metadata
-    const metaDesc = document.querySelector('meta[name="description"]');
-    if (metaDesc) {
-      metaDesc.setAttribute('content', 'Terms and Conditions and Privacy Policy for using the Bachelor Food platform. Play Store compliant intermediary rules and subscription refund policies.');
+  usePageMeta(
+    'Terms & Conditions — Bachelor Food',
+    'Terms and Conditions and Privacy Policy for using the Bachelor Food platform. Play Store compliant intermediary rules and subscription refund policies.'
+  );
+
+  // Highlight the section linked from the URL (e.g. /terms#refunds); App handles the scroll.
+  useEffect(() => {
+    const id = hash.replace('#', '');
+    if (id && SECTIONS.some(s => s.id === id)) {
+      setActiveSection(id);
+      setSearchQuery('');
     }
-  }, []);
+  }, [hash]);
 
   const handlePrint = () => {
     window.print();
@@ -237,12 +244,15 @@ export default function TermsPage() {
                 key={s.id}
                 onClick={() => {
                   setActiveSection(s.id);
-                  const el = document.getElementById(s.id);
-                  if (el) {
-                    const yOffset = -90;
-                    const y = el.getBoundingClientRect().top + window.pageYOffset + yOffset;
-                    (window as any).lenis?.scrollTo(y, { duration: 1 });
-                  }
+                  // Clear any search filter so the section is actually rendered
+                  setSearchQuery('');
+                  requestAnimationFrame(() => {
+                    const el = document.getElementById(s.id);
+                    if (!el) return;
+                    const lenis = (window as any).lenis;
+                    if (lenis) lenis.scrollTo(el, { duration: 1, offset: -90 });
+                    else el.scrollIntoView({ behavior: 'smooth' });
+                  });
                 }}
                 className={`w-full text-left px-3 py-2 rounded-xl text-xs font-semibold transition-all ${
                   activeSection === s.id

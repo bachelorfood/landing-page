@@ -16,6 +16,7 @@ const TRUST = ['FSSAI Certified', 'No Hidden Fees', 'Live Tracking', 'Fresh Dail
 
 export default function Hero() {
   const sectionRef  = useRef<HTMLElement>(null);
+  const overlineRef = useRef<HTMLDivElement>(null);
   const headlineRef = useRef<HTMLDivElement>(null);
   const imageRef    = useRef<HTMLDivElement>(null);
   const statsRef    = useRef<HTMLDivElement>(null);
@@ -31,6 +32,13 @@ export default function Hero() {
 
       // ── Entrance timeline ──
       const tl = gsap.timeline({ defaults: { ease: 'power4.out' } });
+
+      // Overline badge
+      tl.fromTo(overlineRef.current,
+        { y: 16, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.7, ease: 'power3.out' },
+        0
+      );
 
       // Animate headline words in a beautiful stagger sequence
       tl.fromTo(headlineRef.current?.querySelectorAll('.headline-word'), 
@@ -85,8 +93,10 @@ export default function Hero() {
         const counters = statsRef.current.querySelectorAll<HTMLElement>('[data-count]');
         counters.forEach(el => {
           const raw = el.getAttribute('data-count') || '';
+          // "2,800" -> 2800 / "";  "50K+" -> 50 / "K+";  "35min" -> 35 / "min"
           const num = parseInt(raw.replace(/\D/g,''), 10);
-          const sfx = raw.replace(/\d/g, '');
+          const sfx = raw.replace(/[\d,]/g, '');
+          if (Number.isNaN(num)) return;
           ScrollTrigger.create({
             trigger: el,
             start: 'top 85%',
@@ -97,7 +107,7 @@ export default function Hero() {
                 ease: 'power2.out',
                 onUpdate() {
                   const t = this.targets()[0] as { v: number };
-                  el.textContent = Math.round(t.v).toLocaleString() + sfx;
+                  el.textContent = Math.round(t.v).toLocaleString('en-IN') + sfx;
                 },
               });
             },
@@ -139,7 +149,7 @@ export default function Hero() {
           {/* ── LEFT ── */}
           <div className="pt-8 lg:pt-14 pb-10">
             {/* Overline */}
-            <div className="t-overline mb-7 opacity-0" ref={el => { if (el) gsap.set(el, { opacity: 0 }); }}>
+            <div className="t-overline mb-7 opacity-0" ref={overlineRef}>
               <span className="bg-bf-orange-tint text-bf-orange px-3 py-1 rounded-full border border-bf-orange/15" style={{ letterSpacing: '0.08em', fontSize: 11 }}>
                 India's #1 Home Kitchen Platform
               </span>

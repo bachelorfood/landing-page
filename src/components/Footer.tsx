@@ -1,20 +1,7 @@
-import { ChefHat, Instagram, Twitter, Facebook, Youtube, ArrowRight, Mail } from 'lucide-react';
+import { useState, FormEvent } from 'react';
+import { Instagram, Twitter, Facebook, Youtube, ArrowRight, Mail, Check } from 'lucide-react';
 import { Link } from 'react-router-dom';
-
-/* Bachelor Food SVG logo for footer */
-function BFLogoSmall() {
-  return (
-    <svg width="36" height="36" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <rect width="64" height="64" rx="13" fill="#F4601A"/>
-      <path d="M15 13H36C42.627 13 48 18.373 48 25C48 28.314 46.657 31.314 44.485 33.5C46.657 35.686 48 38.686 48 42C48 48.627 42.627 54 36 54H15V13Z" fill="white"/>
-      <rect x="22" y="20" width="16" height="12" rx="6" fill="#F4601A"/>
-      <rect x="22" y="34" width="17" height="13" rx="6.5" fill="#F4601A"/>
-      <ellipse cx="33" cy="40.5" rx="7.5" ry="2" fill="white"/>
-      <path d="M25.5 40.5 C25.5 35.5 29 32 33 32 C37 32 40.5 35.5 40.5 40.5" fill="white"/>
-      <circle cx="33" cy="31.5" r="1.5" fill="#F4601A"/>
-    </svg>
-  );
-}
+import BrandLogo from './BrandLogo';
 
 const LINKS = {
   Company:  [['About Us','#'],['Our Mission','#'],['Press & Media','#'],['Careers','#'],['Blog','#']],
@@ -33,6 +20,16 @@ const SOCIALS = [
 const CITIES = ['Bangalore','Chennai','Hyderabad','Mumbai','Delhi','Coimbatore','Kochi','Pune','Trichy','Madurai'];
 
 export default function Footer() {
+  const [email, setEmail] = useState('');
+  const [subscribed, setSubscribed] = useState(false);
+
+  const handleSubscribe = (e: FormEvent) => {
+    e.preventDefault();
+    if (!/^\S+@\S+\.\S+$/.test(email.trim())) return;
+    setSubscribed(true);
+    setEmail('');
+  };
+
   return (
     <footer className="bg-bf-ink text-white">
       {/* Newsletter */}
@@ -42,16 +39,24 @@ export default function Footer() {
             <h4 className="font-serif text-xl font-bold mb-1">Get Bachelor Food in your inbox</h4>
             <p className="text-white/45 text-sm">Weekly recipes, chef stories & exclusive offers.</p>
           </div>
-          <form onSubmit={e=>e.preventDefault()} className="flex gap-3 w-full sm:w-auto">
-            <div className="relative flex-1 sm:w-72">
-              <Mail size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/30" />
-              <input type="email" placeholder="you@example.com"
-                className="w-full bg-white/8 border border-white/12 rounded-full pl-11 pr-5 py-3 text-white text-sm placeholder:text-white/25 focus:outline-none focus:border-bf-orange/60 transition-colors" />
-            </div>
-            <button type="submit" className="btn btn-primary btn-lg shrink-0">
-              Subscribe <ArrowRight size={13} />
-            </button>
-          </form>
+          {subscribed ? (
+            <p role="status" className="flex items-center gap-2 text-sm font-semibold text-bf-green bg-white/5 border border-white/10 rounded-full px-5 py-3">
+              <Check size={15} /> You're subscribed — watch your inbox!
+            </p>
+          ) : (
+            <form onSubmit={handleSubscribe} className="flex gap-3 w-full sm:w-auto">
+              <div className="relative flex-1 sm:w-72">
+                <Mail size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/30" />
+                <label htmlFor="newsletter-email" className="sr-only">Email address</label>
+                <input id="newsletter-email" type="email" required placeholder="you@example.com"
+                  value={email} onChange={e => setEmail(e.target.value)}
+                  className="w-full bg-white/8 border border-white/12 rounded-full pl-11 pr-5 py-3 text-white text-sm placeholder:text-white/25 focus:outline-none focus:border-bf-orange/60 transition-colors" />
+              </div>
+              <button type="submit" className="btn btn-primary btn-lg shrink-0">
+                Subscribe <ArrowRight size={13} />
+              </button>
+            </form>
+          )}
         </div>
       </div>
 
@@ -60,12 +65,8 @@ export default function Footer() {
         <div className="grid grid-cols-2 lg:grid-cols-6 gap-10">
           {/* Brand */}
           <div className="col-span-2">
-            <Link to="/" className="flex items-center gap-3 mb-6 w-fit">
-              <BFLogoSmall />
-              <div>
-                <span className="block font-serif text-lg font-bold leading-none">Bachelor Food</span>
-                <span className="block text-[10px] font-semibold text-white/35 tracking-[0.15em] uppercase mt-1">Home Kitchen</span>
-              </div>
+            <Link to="/" className="flex items-center mb-6 w-fit" aria-label="Bachelor Food — home">
+              <BrandLogo size={40} tone="dark" />
             </Link>
             <p className="text-white/38 text-sm leading-relaxed mb-6 max-w-[220px]">
               India's most loved home-cooked food platform. Real chefs, real flavours, delivered with care.

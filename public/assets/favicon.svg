@@ -1,12 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <!-- Background -->
-  <rect width="64" height="64" rx="14" fill="#F4601A"/>
-  <!-- Letter B shape -->
-  <path d="M14 12 L14 52 L36 52 Q50 52 50 42 Q50 36 44 34 Q50 32 50 24 Q50 12 36 12 Z" fill="white"/>
-  <path d="M22 20 L34 20 Q42 20 42 26 Q42 32 34 32 L22 32 Z" fill="#F4601A"/>
-  <path d="M22 32 L36 32 Q44 32 44 42 Q44 44 36 44 L22 44 Z" fill="#F4601A"/>
-  <!-- Cloche icon inside B -->
-  <ellipse cx="32" cy="36" rx="9" ry="2" fill="white"/>
-  <path d="M23 36 Q23 28 32 28 Q41 28 41 36" fill="white"/>
-  <circle cx="32" cy="27.5" r="1.5" fill="#F4601A"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <title>Bachelor Food</title>
+  <defs>
+    <linearGradient id="g" x1="20" y1="10" x2="80" y2="86" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FF7A1F"/>
+      <stop offset="0.55" stop-color="#F4601A"/>
+      <stop offset="1" stop-color="#D9480B"/>
+    </linearGradient>
+  </defs>
+  <rect x="3" y="3" width="94" height="94" rx="21" fill="#FFFFFF" stroke="#F4601A" stroke-width="1.6"/>
+  <path d="M32.6 11H57C72 11 81.5 17.6 81.5 28.4C81.5 34.9 79 39.4 74.5 43L75.6 50.5C80.4 53.4 82.2 58.3 82.2 63.6C82.2 76.1 72.2 83 58 83H17.5Z" fill="url(#g)"/>
+  <path d="M30.5 50.5C30.5 39.4 40.8 30.3 53.5 30.3C66.2 30.3 76.5 39.4 76.5 50.5Z" fill="#FFFFFF"/>
+  <path d="M50.1 28.6V27.3C50.1 25.6 51.3 24.3 52.8 24.3C54.3 24.3 55.5 25.6 55.5 27.3V28.6Z" fill="#FFFFFF"/>
+  <path d="M48.2 34.1C42.4 36.4 39.5 42.2 39.6 50.5H43.2C43.3 43.8 45 38.4 48.2 34.1Z" fill="url(#g)"/>
+  <rect x="28.4" y="51.4" width="46.8" height="4.6" rx="2.3" fill="#FFFFFF"/>
 </svg>

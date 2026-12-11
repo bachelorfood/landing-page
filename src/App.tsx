@@ -22,6 +22,7 @@ import CommunityPage from './components/CommunityPage';
 import TermsPage from './components/TermsPage';
 import AdminAccountsPage from './components/AdminAccountsPage';
 import SettingsPage from './components/SettingsPage';
+import { BrandMark } from './components/BrandLogo';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -54,16 +55,32 @@ function SmoothScrollProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  // Scroll to #hash targets on any route (e.g. /#menu, /terms#refunds).
+  // The target may not exist yet while the page transition is running, so retry briefly.
   useEffect(() => {
-    if (pathname === '/' && hash) {
-      const el = document.querySelector(hash);
+    if (!hash) return;
+    let tries = 0;
+    let timer: ReturnType<typeof setTimeout>;
+    const attempt = () => {
+      let el: Element | null = null;
+      try { el = document.querySelector(decodeURIComponent(hash)); } catch { el = null; }
       if (el) {
-        const timer = setTimeout(() => {
-          (window as any).lenis?.scrollTo(el, { duration: 1.2 });
-        }, 150);
-        return () => clearTimeout(timer);
+        // Compute an absolute target from the real window scroll: after a route change the
+        // document height changes and Lenis's cached position can be stale.
+        const y = el.getBoundingClientRect().top + window.scrollY - 90;
+        const lenis = (window as any).lenis;
+        if (lenis) {
+          lenis.resize?.();
+          lenis.scrollTo(y, { duration: 1.2 });
+        } else {
+          window.scrollTo({ top: y, behavior: 'smooth' });
+        }
+      } else if (tries++ < 20) {
+        timer = setTimeout(attempt, 100);
       }
-    }
+    };
+    timer = setTimeout(attempt, 150);
+    return () => clearTimeout(timer);
   }, [pathname, hash]);
 
   return <>{children}</>;
@@ -144,19 +161,11 @@ function SplashLoader() {
           transition={{ repeat: Infinity, duration: 1.8, ease: 'easeInOut' }}
           className="filter drop-shadow-xl"
         >
-          <svg width="96" height="96" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect width="64" height="64" rx="13" fill="white"/>
-            <path d="M15 13H36C42.627 13 48 18.373 48 25C48 28.314 46.657 31.314 44.485 33.5C46.657 35.686 48 38.686 48 42C48 48.627 42.627 54 36 54H15V13Z" fill="#F4601A"/>
-            <rect x="22" y="20" width="16" height="12" rx="6" fill="white"/>
-            <rect x="22" y="34" width="17" height="13" rx="6.5" fill="white"/>
-            <ellipse cx="33" cy="40.5" rx="7.5" ry="2" fill="#F4601A"/>
-            <path d="M25.5 40.5 C25.5 35.5 29 32 33 32 C37 32 40.5 35.5 40.5 40.5" fill="#F4601A"/>
-            <circle cx="33" cy="31.5" r="1.5" fill="white"/>
-          </svg>
+          <BrandMark size={104} title="" shadow />
         </motion.div>
 
         <div className="text-center">
-          <h1 className="font-serif text-4xl font-extrabold tracking-tight mb-2">Bachelor Food</h1>
+          <p className="font-serif text-4xl font-black tracking-tight mb-2">Bachelor Food</p>
           <p className="text-white/75 text-xs font-bold uppercase tracking-widest">India's #1 Home Kitchen Platform</p>
         </div>
       </motion.div>

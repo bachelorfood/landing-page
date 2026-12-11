@@ -3,24 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Menu, X } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import gsap from 'gsap';
-
-/* ── Bachelor Food inline SVG logo (matches the B+cloche brand) ── */
-function BFLogo({ size = 36 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <rect width="64" height="64" rx="13" fill="#F4601A"/>
-      {/* Letter B body */}
-      <path d="M15 13H36C42.627 13 48 18.373 48 25C48 28.314 46.657 31.314 44.485 33.5C46.657 35.686 48 38.686 48 42C48 48.627 42.627 54 36 54H15V13Z" fill="white"/>
-      {/* B inner cutouts */}
-      <rect x="22" y="20" width="16" height="12" rx="6" fill="#F4601A"/>
-      <rect x="22" y="34" width="17" height="13" rx="6.5" fill="#F4601A"/>
-      {/* Cloche icon integrated into B */}
-      <ellipse cx="33" cy="40.5" rx="7.5" ry="2" fill="white"/>
-      <path d="M25.5 40.5 C25.5 35.5 29 32 33 32 C37 32 40.5 35.5 40.5 40.5" fill="white"/>
-      <circle cx="33" cy="31.5" r="1.5" fill="#F4601A"/>
-    </svg>
-  );
-}
+import BrandLogo, { BrandMark } from './BrandLogo';
 
 const NAV_LINKS = [
   { label: 'Home',          href: '/' },
@@ -66,19 +49,26 @@ export default function Navbar() {
   const scrollTo = (href: string, e: React.MouseEvent) => {
     if (!href.startsWith('#')) return;
     e.preventDefault();
-    
+    setMobileOpen(false);
+
     if (location.pathname !== '/') {
       navigate('/' + href);
-    } else {
-      const el = document.querySelector(href);
-      if (el) {
-        (window as any).lenis?.scrollTo(el, { duration: 1.2 });
-      }
+      return;
     }
-    setMobileOpen(false);
+    // Lenis is stopped while the mobile menu is open; restart it before scrolling,
+    // otherwise the scroll request is silently ignored.
+    document.body.style.overflow = '';
+    const lenis = (window as any).lenis;
+    lenis?.start();
+    const el = document.querySelector(href);
+    if (!el) return;
+    if (lenis) lenis.scrollTo(el, { duration: 1.2, offset: -80 });
+    else el.scrollIntoView({ behavior: 'smooth' });
   };
 
   const handleLogoClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    // Let ctrl/cmd/middle clicks open a new tab as normal.
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const x = rect.left + rect.width / 2;
     const y = rect.top + rect.height / 2;
@@ -119,18 +109,8 @@ export default function Navbar() {
         <div className="max-w-7xl mx-auto px-5 sm:px-8 flex items-center justify-between">
 
           {/* Logo */}
-          <Link to="/" onClick={handleLogoClick} className="flex items-center gap-3 group">
-            <div className="logo-wrap transition-transform duration-300">
-              <BFLogo size={40} />
-            </div>
-            <div className="leading-none text-left">
-              <span className="block font-serif text-xl font-bold text-bf-ink leading-none tracking-tight">
-                Bachelor Food
-              </span>
-              <span className="block text-[10px] font-semibold text-bf-muted tracking-[0.15em] uppercase leading-none mt-1">
-                Home Kitchen
-              </span>
-            </div>
+          <Link to="/" onClick={handleLogoClick} className="flex items-center group" aria-label="Bachelor Food — home">
+            <BrandLogo size={42} tone="light" />
           </Link>
 
           {/* Desktop Nav */}
@@ -209,10 +189,10 @@ export default function Navbar() {
                 transition={{ delay: 0.4 }}
                 className="mt-8 flex flex-col gap-3"
               >
-                <a href="#download" className="btn btn-primary btn-lg justify-center" onClick={() => setMobileOpen(false)}>
+                <a href="#download" className="btn btn-primary btn-lg justify-center" onClick={(e) => scrollTo('#download', e)}>
                   Download Bachelor Food — Free
                 </a>
-                <a href="#menu" className="btn btn-outline btn-lg justify-center" onClick={() => setMobileOpen(false)}>
+                <a href="#menu" className="btn btn-outline btn-lg justify-center" onClick={(e) => scrollTo('#menu', e)}>
                   Browse Menu
                 </a>
               </motion.div>
@@ -249,15 +229,7 @@ export default function Navbar() {
               transition={{ delay: 0.1, duration: 0.4 }}
               className="flex flex-col items-center gap-4 text-white"
             >
-              <svg width="84" height="84" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" className="filter drop-shadow-lg">
-                <rect width="64" height="64" rx="13" fill="white"/>
-                <path d="M15 13H36C42.627 13 48 18.373 48 25C48 28.314 46.657 31.314 44.485 33.5C46.657 35.686 48 38.686 48 42C48 48.627 42.627 54 36 54H15V13Z" fill="#F4601A"/>
-                <rect x="22" y="20" width="16" height="12" rx="6" fill="white"/>
-                <rect x="22" y="34" width="17" height="13" rx="6.5" fill="white"/>
-                <ellipse cx="33" cy="40.5" rx="7.5" ry="2" fill="#F4601A"/>
-                <path d="M25.5 40.5 C25.5 35.5 29 32 33 32 C37 32 40.5 35.5 40.5 40.5" fill="#F4601A"/>
-                <circle cx="33" cy="31.5" r="1.5" fill="white"/>
-              </svg>
+              <BrandMark size={84} title="" shadow className="filter drop-shadow-lg" />
               <h2 className="font-serif text-3xl font-extrabold tracking-tight">Bachelor Food</h2>
             </motion.div>
           </motion.div>

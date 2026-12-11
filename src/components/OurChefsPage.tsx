@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { motion } from 'motion/react';
 import { Star, Heart, Volume2, VolumeX, Play, ArrowRight, UserCheck, ShieldCheck, Flame, Instagram } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import usePageMeta from '../usePageMeta';
 
 interface Chef {
   id: number;
@@ -104,15 +105,10 @@ export default function OurChefsPage() {
 
   const videoRefs = useRef<{ [key: number]: HTMLVideoElement | null }>({});
 
-  useEffect(() => {
-    window.scrollTo(0, 0);
-    document.title = "Our Verified Home Chefs — Bachelor Food";
-    
-    const metaDesc = document.querySelector('meta[name="description"]');
-    if (metaDesc) {
-      metaDesc.setAttribute('content', 'Meet the verified local chefs of Bachelor Food. Explore real home kitchens cooking authentic Tamil Chettinad, Hyderabadi Nizami, and traditional North Indian dishes.');
-    }
-  }, []);
+  usePageMeta(
+    'Our Verified Home Chefs — Bachelor Food',
+    'Meet the verified local chefs of Bachelor Food. Explore real home kitchens cooking authentic Tamil Chettinad, Hyderabadi Nizami, and traditional North Indian dishes.'
+  );
 
   const handleVideoIntersection = (entries: IntersectionObserverEntry[]) => {
     entries.forEach(entry => {
@@ -258,6 +254,7 @@ export default function OurChefsPage() {
               {/* Mute Button */}
               <button 
                 onClick={() => setMuted(!muted)}
+                aria-label={muted ? 'Unmute reels' : 'Mute reels'}
                 className="absolute top-5 right-5 z-30 w-9 h-9 rounded-full bg-black/40 backdrop-blur-md flex items-center justify-center text-white hover:bg-black/60 transition-colors"
               >
                 {muted ? <VolumeX size={16} /> : <Volume2 size={16} />}
@@ -273,7 +270,7 @@ export default function OurChefsPage() {
                   >
                     <div className="relative w-full h-full cursor-pointer" onClick={() => togglePlay(reel.id)}>
                       <video
-                        ref={el => videoRefs.current[reel.id] = el}
+                        ref={el => { videoRefs.current[reel.id] = el; }}
                         src={reel.url}
                         className="w-full h-full object-cover"
                         loop

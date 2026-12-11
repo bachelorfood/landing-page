@@ -1,10 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   Settings, Trash2, Edit2, ShieldAlert, Check, 
   X, AlertCircle, ArrowLeft, Mail, User, Lock 
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import usePageMeta from '../usePageMeta';
 
 interface SettingsUser {
   id: string;
@@ -40,10 +41,7 @@ export default function SettingsPage() {
   const [deleteCustomReason, setDeleteCustomReason] = useState('');
   const [deleteError, setDeleteError] = useState('');
 
-  useEffect(() => {
-    window.scrollTo(0, 0);
-    document.title = "Account Settings — Bachelor Food";
-  }, []);
+  usePageMeta('Account Settings — Bachelor Food');
 
   const handleEditOpen = (user: SettingsUser) => {
     setEditingUser(user);
