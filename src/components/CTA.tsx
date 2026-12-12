@@ -142,7 +142,7 @@ export default function CTA() {
       </section>
 
       {/* ── App Download ── */}
-      <section id="download" ref={appRef} className="bg-bf-surface py-24 text-left">
+      <section id="download" ref={appRef} className="bg-bf-surface py-24 text-left overflow-x-clip">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 grid lg:grid-cols-2 gap-16 items-center">
 
           {/* Text */}

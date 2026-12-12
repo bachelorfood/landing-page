@@ -4,6 +4,7 @@ import { Menu, X } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import gsap from 'gsap';
 import BrandLogo, { BrandMark } from './BrandLogo';
+import { CLOSE_OVERLAY_EVENT } from '../native';
 
 const NAV_LINKS = [
   { label: 'Home',          href: '/' },
@@ -27,6 +28,14 @@ export default function Navbar() {
     window.addEventListener('scroll', fn, { passive: true });
     return () => window.removeEventListener('scroll', fn);
   }, []);
+
+  // Android back button closes the open menu instead of leaving the page
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onClose = (e: Event) => { e.preventDefault(); setMobileOpen(false); };
+    window.addEventListener(CLOSE_OVERLAY_EVENT, onClose);
+    return () => window.removeEventListener(CLOSE_OVERLAY_EVENT, onClose);
+  }, [mobileOpen]);
 
   // Close menu on route change
   useEffect(() => { setMobileOpen(false); }, [location.pathname]);

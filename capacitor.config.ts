@@ -8,9 +8,9 @@ const config: CapacitorConfig = {
   backgroundColor: '#FFFBF6',
   plugins: {
     SplashScreen: {
-      // Native splash hands over to the web splash (same orange + logo) in App.tsx.
-      launchShowDuration: 600,
-      launchAutoHide: true,
+      // Stays up until the web app has painted, then hands over to the identical
+      // web splash in App.tsx (see hideNativeSplash in src/native.ts).
+      launchAutoHide: false,
       backgroundColor: '#F4601A',
       showSpinner: false,
       androidScaleType: 'CENTER',

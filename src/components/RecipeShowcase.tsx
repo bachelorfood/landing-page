@@ -71,7 +71,7 @@ export default function RecipeShowcase() {
   }, []);
 
   return (
-    <section id="how-it-works" ref={sectionRef} className="bg-bf-cream py-24">
+    <section id="how-it-works" ref={sectionRef} className="bg-bf-cream py-24 overflow-x-clip">
       <div className="max-w-7xl mx-auto px-5 sm:px-8">
 
         {/* Header */}

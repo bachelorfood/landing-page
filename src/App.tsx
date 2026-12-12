@@ -23,6 +23,7 @@ import TermsPage from './components/TermsPage';
 import AdminAccountsPage from './components/AdminAccountsPage';
 import SettingsPage from './components/SettingsPage';
 import { BrandMark } from './components/BrandLogo';
+import { hideNativeSplash, setupBackButton } from './native';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -175,6 +176,12 @@ function SplashLoader() {
 
 export default function App() {
   const [loading, setLoading] = useState(true);
+
+  // Native app: swap the native splash for the identical web splash, and handle Android back.
+  useEffect(() => {
+    hideNativeSplash();
+    return setupBackButton();
+  }, []);
 
   useEffect(() => {
     // Keep splash open for a moment to let the initial page render fully under it
